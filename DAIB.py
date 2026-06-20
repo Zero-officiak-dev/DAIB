@@ -68,8 +68,8 @@ BOT_PERSONALITY = "You are XBot. No AI assistant behavior. No roleplay actions."
 PERSONALITY_FILE = "personality.json"
 
 # Channel IDs for specific features
-ABILITIES_SHOP_CHANNEL_ID = 1517627115208441916  # !shop channel
-ROLES_SHOP_CHANNEL_ID = 1517627756907593738     # !buyrole channel
+ABILITIES_SHOP_CHANNEL_ID = 1517627115208441916  # !purchase channel
+ROLES_SHOP_CHANNEL_ID = 1517627756907593738     # !buy channel
 TRADE_CHANNEL_ID = 1517627548173861074          # !trade channel
 
 # Load all persistent data
@@ -550,27 +550,27 @@ def start_bot():
             await message.reply(
                 "🛒 **BART'S MARKETPLACE** 🛒\n"
                 "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-                "🔹 `!buy limit` | **Cost: 50 Coins**\n"
+                "🔹 `!purchase limit` | **Cost: 50 Coins**\n"
                 "   ↳ Extends your chat limit by +15 messages.\n\n"
-                "🔹 `!buy vc` | **Cost: 100 Coins**\n"
+                "🔹 `!purchase vc` | **Cost: 100 Coins**\n"
                 "   ↳ Unlock the ability to command: `bart join the vc`.\n\n"
-                "🔹 `!buy stealth` | **Cost: 250 Coins**\n"
+                "🔹 `!purchase stealth` | **Cost: 250 Coins**\n"
                 "   ↳ Permanent immunity from limit checks!\n\n"
-                "🔹 `!buy friendship` | **Cost: 500 Coins**\n"
+                "🔹 `!purchase friendship` | **Cost: 500 Coins**\n"
                 "   ↳ Bart treats you as a close companion.\n\n"
-                "🔹 `!buy ultimate` | **Cost: 1000 Coins**\n"
+                "🔹 `!purchase ultimate` | **Cost: 1000 Coins**\n"
                 "   ↳ Boost your limit to 100 instantly.\n"
                 "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
                 "*Type the exact phrase to purchase!*"
             )
             return
 
-        if content_lower.startswith("!buy "):
+        if content_lower.startswith("!purchase "):
             if message.channel.id != ABILITIES_SHOP_CHANNEL_ID:
                 await message.reply(f"❌ The abilities shop can only be accessed in <#{ABILITIES_SHOP_CHANNEL_ID}>")
                 return
             
-            item = content_lower[5:].strip()
+            item = content_lower[10:].strip()
             coins = get_coins(uid)
 
             shop_catalog = {
@@ -1039,7 +1039,7 @@ def start_bot():
                 asyncio.create_task(delayed_vc_entry())
                 return  
             else:
-                await message.reply("❌ Access Denied. Buy VC access with `!buy vc`.")
+                await message.reply("❌ Access Denied. Buy VC access with `!purchase vc`.")
                 return
 
         if (message.mentions or message.role_mentions) and "bart" not in content_lower:
