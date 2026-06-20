@@ -237,6 +237,11 @@ def get_personality():
 def ask_ai(api_key, prompt, is_authorized, channel_id, uid=None, autonomous=False):
     global BOT_MODE
 
+    # Check if API key is set
+    if not api_key or api_key.strip() == "":
+        print("ERROR: OPENROUTER_API_KEY is not set!")
+        return "AI error 💀"
+
     mode_text = {
         "normal": "NORMAL MODE",
         "chill": "CHILL MODE: calm",
@@ -268,6 +273,7 @@ def ask_ai(api_key, prompt, is_authorized, channel_id, uid=None, autonomous=Fals
     user_content = f"CHAT HISTORY:\n{history}\n\nUSER PROMPT / CONTEXT:\n{prompt}"
 
     try:
+        print(f"[DEBUG] Sending AI request with API key: {api_key[:10]}...")
         response = requests.post(
             "https://openrouter.ai/api/v1/chat/completions",
             headers={
@@ -289,16 +295,44 @@ def ask_ai(api_key, prompt, is_authorized, channel_id, uid=None, autonomous=Fals
                         "content": user_content
                     }
                 ]
-            }
+            },
+            timeout=30
         )
 
-        data = response.json()
-        if response.status_code != 200 or "choices" not in data:
+        print(f"[DEBUG] Response status code: {response.status_code}")
+        
+        if response.status_code != 200:
+            print(f"[ERROR] API returned non-200 status: {response.status_code}")
+            print(f"[ERROR] Response: {response.text}")
             return "AI error 💀"
 
-        return data["choices"][0]["message"]["content"]
+        data = response.json()
+        
+        if "choices" not in data or not data["choices"]:
+            print(f"[ERROR] No choices in response: {data}")
+            return "AI error 💀"
 
+        message_content = data["choices"][0]["message"]["content"]
+        if not message_content or message_content.strip() == "":
+            print(f"[ERROR] Empty message content in response")
+            return "AI error 💀"
+
+        print(f"[DEBUG] AI response received: {message_content[:50]}...")
+        return message_content
+
+    except requests.exceptions.Timeout:
+        print("[ERROR] API request timed out (30 seconds)")
+        return "AI error 💀"
+    except requests.exceptions.ConnectionError as e:
+        print(f"[ERROR] Connection error: {e}")
+        return "AI error 💀"
+    except ValueError as e:
+        print(f"[ERROR] JSON parsing error: {e}")
+        return "AI error 💀"
     except Exception as e:
+        print(f"[ERROR] Unexpected error in ask_ai: {type(e).__name__}: {e}")
+        import traceback
+        traceback.print_exc()
         return "AI error 💀"
 
 # =========================
